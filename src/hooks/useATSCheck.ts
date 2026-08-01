@@ -37,43 +37,42 @@ export const useATSCheck = () => {
     setError(null);
 
     try {
-      // Xây dựng resume text từ CV data
-      const resumeText = `
-        Name: ${cvData.personalInfo.fullName}
-        Title: ${cvData.personalInfo.title}
-        Email: ${cvData.personalInfo.email}
-        Phone: ${cvData.personalInfo.phone}
-        Address: ${cvData.personalInfo.address}
-        
-        Summary: ${cvData.summary}
-        Objective: ${cvData.objective}
-        
-        Skills: ${cvData.skills.map(s => s.name).join(', ')}
-        
-        Experience: ${cvData.experience.map(exp => 
-          `${exp.position} at ${exp.company}\n${exp.description}`
-        ).join('\n')}
-        
-        Education: ${cvData.education.map(edu => 
-          `${edu.degree} in ${edu.field} at ${edu.institution}`
-        ).join('\n')}
-        
-        Certifications: ${cvData.certifications.map(cert =>
-          `${cert.name} (${cert.issuer})`
-        ).join(', ')}
-
-        Awards: ${cvData.awards.map(award =>
-          `${award.name} (${award.organizer})`
-        ).join(', ')}
-
-        Languages: ${cvData.languages.map(lang =>
-          `${lang.name} (${lang.level})`
-        ).join(', ')}
-        
-        Projects: ${cvData.projects.map(proj => 
-          `${proj.name}: ${proj.description}`
-        ).join('\n')}
-      `;
+      // Xây dựng resume text theo chuẩn section mà lib phân tích: mỗi header nằm RIÊNG một
+      // dòng, list được tách dòng. Nếu ghi "Skills: a, b, c" cùng dòng, lib không nhận diện
+      // được section -> skills không được tính -> đây chính là lý do "mất nhận skills".
+      const blocks: string[] = [
+        // Thông tin liên hệ (header "Contact" để lib parse email/phone).
+        ['Contact', `${cvData.personalInfo.email}`].filter(Boolean).join('\n'),
+        ['SUMMARY', cvData.summary].filter(Boolean).join('\n'),
+        ['OBJECTIVE', cvData.objective].filter(Boolean).join('\n'),
+        ['SKILLS', ...cvData.skills.map(s => s.name).filter(Boolean)].join('\n'),
+        [
+          'EXPERIENCE',
+          ...cvData.experience.map((exp) =>
+            [`${exp.position} at ${exp.company}`, exp.description].filter(Boolean).join('\n')
+          ),
+        ].join('\n'),
+        [
+          'EDUCATION',
+          ...cvData.education.map((edu) =>
+            `${edu.degree} in ${edu.field} at ${edu.institution}`
+          ),
+        ].join('\n'),
+        [
+          'PROJECTS',
+          ...cvData.projects.map((proj) => `${proj.name}: ${proj.description}`),
+        ].join('\n'),
+        [
+          'CERTIFICATIONS',
+          ...cvData.certifications.map((cert) => `${cert.name} (${cert.issuer})`),
+        ].join('\n'),
+        ['AWARDS', ...cvData.awards.map((award) => `${award.name} (${award.organizer})`)].join('\n'),
+        [
+          'LANGUAGES',
+          ...cvData.languages.map((lang) => `${lang.name} (${lang.level})`),
+        ].join('\n'),
+      ];
+      const resumeText = blocks.filter(Boolean).join('\n\n');
 
       // Phân tích CV với Job Description
       const analysis = await analyzeResume({
