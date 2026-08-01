@@ -1,0 +1,24 @@
+/* src/index.css
+   Base reset & document-level rules.
+   All component/app styling lives in App.css (and per-component CSS files).
+   Removed the leftover Vite template demo styles (fixed #root width,
+   centered text, dark-mode overrides) that clashed with the CV app. */
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+}
+
+/* App.css defines the real typography + color palette. This file stays minimal. */
