@@ -87,7 +87,7 @@ export const JobGrid: React.FC<JobGridProps> = ({
       ) : (
         <Row gutter={[12, 12]}>
           {filteredJobs.map((job) => (
-            <Col xs={24} sm={span} key={job.id}>
+            <Col xs={24} sm={12} md={span} key={job.id}>
               <JobCard
                 job={job}
                 isSelected={selectedJob === job.id}

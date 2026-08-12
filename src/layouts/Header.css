@@ -1,6 +1,4 @@
 /* src/layouts/Header.css */
-/* Chỉ giữ phần layout của header (màu/tỉ lệ nút do antd Button quản lý). */
-
 .app-header {
   background: linear-gradient(135deg, #141829 0%, #1c2440 45%, #2a1e5c 100%);
   color: white;
@@ -8,7 +6,7 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  padding: 10px;
+  padding: 10px 0;
 }
 
 /* subtle top accent line */
@@ -25,15 +23,15 @@
 .header-content {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 1.25rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
 }
 
-.app-header h1 {
-  font-size: 1.35rem;
+.header-logo {
+  font-size: 1.3rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -41,9 +39,10 @@
   margin: 0;
   font-weight: 700;
   letter-spacing: -0.01em;
+  color: #ffffff;
 }
 
-.app-header h1::after {
+.header-logo::after {
   content: "PRO";
   font-size: 0.6rem;
   font-weight: 800;
@@ -60,98 +59,242 @@
   filter: drop-shadow(0 2px 6px rgba(99, 102, 241, 0.5));
 }
 
-.header-actions {
+.header-actions-desktop {
   display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
   align-items: center;
+}
+
+.header-actions-mobile {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 /* ===== Header action buttons (glass style on dark gradient) ===== */
-.header-actions .ant-btn.header-btn {
+.ant-btn.header-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.35rem;
   font-weight: 500;
-  height: 38px;
-  padding: 0 16px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.07);
-  color: #f2f5ff;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #f2f5ff !important;
   backdrop-filter: blur(6px);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) !important;
   transition: all 0.2s ease;
+  /* Khử màu default của AntD để không bị xấu khi hover/active/focus */
+  text-shadow: none;
 }
 
-.header-actions .ant-btn.header-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #fff;
+/* Ghi đè mọi trạng thái mà AntD tự đổi màu (default outline/primary hover mặc định) */
+.ant-btn.header-btn:hover,
+.ant-btn.header-btn:active,
+.ant-btn.header-btn:focus,
+.ant-btn.header-btn:focus-visible,
+.ant-btn.header-btn:not(:disabled):hover,
+.ant-btn.header-btn:not(:disabled):active,
+.ant-btn.header-btn:not(:disabled):focus {
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+.ant-btn.header-btn:active {
+  transform: translateY(0);
+}
+
+.ant-btn.header-btn:hover,
+.ant-btn.header-btn:focus-visible {
   transform: translateY(-1px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
 }
 
 /* Nút primary "Tạo lại" nổi bật hơn */
-.header-actions .ant-btn.header-btn.ant-btn-primary {
-  background: linear-gradient(135deg, #4f46e5, #6366f1);
-  border: none;
-  color: #fff;
+.ant-btn.header-btn.ant-btn-primary {
+  background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+  border: none !important;
+  color: #fff !important;
   font-weight: 600;
-  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.45);
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.45) !important;
 }
 
-.header-actions .ant-btn.header-btn.ant-btn-primary:hover {
-  background: linear-gradient(135deg, #4338ca, #5857e8);
-  box-shadow: 0 8px 22px rgba(79, 70, 229, 0.55);
+.ant-btn.header-btn.ant-btn-primary:hover,
+.ant-btn.header-btn.ant-btn-primary:active,
+.ant-btn.header-btn.ant-btn-primary:focus,
+.ant-btn.header-btn.ant-btn-primary:focus-visible,
+.ant-btn.header-btn.ant-btn-primary:not(:disabled):hover,
+.ant-btn.header-btn.ant-btn-primary:not(:disabled):active {
+  background: linear-gradient(135deg, #4338ca, #5857e8) !important;
+  border: none !important;
+  color: #fff !important;
+  box-shadow: 0 8px 22px rgba(79, 70, 229, 0.55) !important;
 }
 
 /* Nút danger "ATS" */
-.header-actions .ant-btn.header-btn.ant-btn-dangerous {
-  background: rgba(239, 68, 68, 0.16);
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  color: #ffb4b4;
+.ant-btn.header-btn.ant-btn-dangerous {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+  color: #ffb4b4 !important;
+}
+.ant-btn.header-btn.ant-btn-dangerous svg {
+  color: inherit;
 }
 
-.header-actions .ant-btn.header-btn.ant-btn-dangerous:hover {
-  background: rgba(239, 68, 68, 0.3);
-  color: #fff;
+.ant-btn.header-btn.ant-btn-dangerous:hover,
+.ant-btn.header-btn.ant-btn-dangerous:active,
+.ant-btn.header-btn.ant-btn-dangerous:focus,
+.ant-btn.header-btn.ant-btn-dangerous:focus-visible,
+.ant-btn.header-btn.ant-btn-dangerous:not(:disabled):hover,
+.ant-btn.header-btn.ant-btn-dangerous:not(:disabled):active {
+  background: rgba(239, 68, 68, 0.3) !important;
+  border-color: rgba(239, 68, 68, 0.6) !important;
+  color: #fff !important;
 }
 
 /* Nút "Hỏi AI" — accent tím/xanh nổi bật */
-.header-actions .ant-btn.header-btn.header-btn-ai {
-  background: linear-gradient(135deg, #7c5cff, #4f46e5);
-  border: none;
-  color: #fff;
+.ant-btn.header-btn.header-btn-ai {
+  background: linear-gradient(135deg, #7c5cff, #4f46e5) !important;
+  border: none !important;
+  color: #fff !important;
   font-weight: 600;
-  box-shadow: 0 4px 16px rgba(124, 92, 255, 0.4);
+  box-shadow: 0 4px 16px rgba(124, 92, 255, 0.4) !important;
 }
 
-.header-actions .ant-btn.header-btn.header-btn-ai:hover {
-  background: linear-gradient(135deg, #6a4bf0, #4338ca);
-  box-shadow: 0 8px 22px rgba(124, 92, 255, 0.55);
+.ant-btn.header-btn.header-btn-ai:hover,
+.ant-btn.header-btn.header-btn-ai:active,
+.ant-btn.header-btn.header-btn-ai:focus,
+.ant-btn.header-btn.header-btn-ai:focus-visible,
+.ant-btn.header-btn.header-btn-ai:not(:disabled):hover,
+.ant-btn.header-btn.header-btn-ai:not(:disabled):active {
+  background: linear-gradient(135deg, #6a4bf0, #4338ca) !important;
+  border: none !important;
+  color: #fff !important;
+  box-shadow: 0 8px 22px rgba(124, 92, 255, 0.55) !important;
 }
 
-.header-actions .ant-btn.header-btn svg {
+/* Không để AntD hiện ring focus màu xanh dương mặc định lên các nút glass */
+.ant-btn.header-btn,
+.ant-btn.header-btn:focus,
+.ant-btn.header-btn:focus-visible,
+.ant-btn.header-btn:focus-visible::after {
+  outline: none;
+}
+
+.ant-btn.header-btn svg {
   flex-shrink: 0;
 }
 
-/* ===== Responsive ===== */
+/* Trạng thái disabled: giữ tông glass nhưng mờ đi, bỏ box-shadow nổi */
+.ant-btn.header-btn.ant-btn-disabled,
+.ant-btn.header-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Giữ disabled để không bị AntD tint gradient thành xám mờ tái */
+.ant-btn.header-btn.ant-btn-primary.ant-btn-disabled,
+.ant-btn.header-btn.ant-btn-primary:disabled {
+  background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+  opacity: 0.5;
+}
+.ant-btn.header-btn.header-btn-ai.ant-btn-disabled,
+.ant-btn.header-btn.header-btn-ai:disabled {
+  background: linear-gradient(135deg, #7c5cff, #4f46e5) !important;
+  opacity: 0.5;
+}
+
+/* Mobile Icon Buttons */
+.mobile-icon-btn {
+  width: 36px;
+  padding: 0 !important;
+}
+
+.mobile-menu-btn {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  width: 38px;
+  padding: 0 !important;
+}
+
+/* ===== Mobile Drawer Styles ===== */
+.mobile-drawer-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.mobile-drawer-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  font-weight: 500;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.mobile-btn-ai {
+  background: linear-gradient(135deg, #7c5cff, #4f46e5) !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+/* ===== Responsive Breakpoints ===== */
+
+/* Tablet (1024px ~ 1240px) */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .header-btn .btn-text {
+    font-size: 0.85rem;
+  }
+  .header-btn.header-btn-secondary .btn-text {
+    display: none; /* Hide secondary text on tablet to keep 1-row header clean */
+  }
+  .header-btn.header-btn-secondary {
+    padding: 0 10px;
+  }
+}
+
+/* Small Tablet (768px ~ 900px) */
+@media (max-width: 900px) and (min-width: 769px) {
+  .header-btn .btn-text {
+    display: none; /* Icon-only toolbar on small tablets */
+  }
+  .header-btn {
+    padding: 0 10px;
+  }
+}
+
+/* Mobile (< 768px) */
 @media (max-width: 768px) {
   .header-content {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.4rem;
-    padding: 0.4rem 0.6rem;
+    padding: 0 0.85rem;
   }
 
-  .app-header h1 {
-    font-size: 1.2rem;
-    justify-content: center;
+  .header-logo {
+    font-size: 1.15rem;
   }
 
-  .header-actions {
-    justify-content: center;
-    gap: 0.25rem;
+  .header-actions-desktop {
+    display: none;
+  }
+
+  .header-actions-mobile {
+    display: flex;
+  }
+}
+
+@media (max-width: 420px) {
+  .header-logo span {
+    font-size: 1.05rem;
   }
 }

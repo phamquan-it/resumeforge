@@ -1,11 +1,16 @@
-// src/components/PreviewModal.tsx
-import React, { useRef, useState } from 'react';
-import { ZoomIn, ZoomOut, RotateCw, Printer, Download } from 'lucide-react';
-import { Modal, Button, Space, Slider, Spin } from 'antd';
+// src/components/preview/PreviewModal.tsx
+import React, { useRef, useState, useEffect } from 'react';
+import { ZoomIn, ZoomOut, Printer, Download, ExternalLink } from 'lucide-react';
+import { Modal, Button, Space, Slider, Spin, Alert } from 'antd';
 import { pdf } from '@react-pdf/renderer';
 import type { CVData } from '../../types';
 import type { TemplateType, CVThemeColors, CustomLayoutConfig } from '../../types/template.types';
 import PDFDocument from '../PDFdocument';
+import PDFCanvasViewer from './PDFCanvasViewer';
+
+// Ngưỡng xem như "mobile" (khớp breakpoint của Header) — nơi iframe PDF mặc định
+// của trình duyệt/OS thường không được hỗ trợ (khung trắng).
+const MOBILE_BREAKPOINT = '(max-width: 768px)';
 
 interface PreviewModalProps {
   isOpen: boolean;
@@ -28,11 +33,25 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
 }) => {
   const [loading, setLoading] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [genError, setGenError] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
+  // Phát hiện mobile (reactive khi xoay màn hình / resize). Desktop → iframe, mobile → canvas.
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(MOBILE_BREAKPOINT).matches : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_BREAKPOINT);
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   async function generatePreview() {
     setLoading(true);
+    setGenError(null);
     try {
       const blob = await pdf(
         <PDFDocument data={data} templateId={templateId} colors={colors} customLayout={customLayout} />
@@ -50,12 +69,13 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
       setPdfUrl(url);
     } catch (error) {
       console.error('Error generating preview:', error);
+      setGenError('Không tạo được bản xem trước. Vui lòng xuất PDF trực tiếp để kiểm tra.');
     } finally {
       setLoading(false);
     }
   }
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (isOpen && data.personalInfo.fullName) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       void generatePreview();
@@ -63,19 +83,22 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
     return () => {
       if (pdfUrl) {
         URL.revokeObjectURL(pdfUrl);
-        setPdfUrl(null);
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, data, templateId, colors]);
 
+  // In: desktop dùng iframe (bộ in của PDF nhúng); mobile mở PDF tab mới.
   const handlePrint = () => {
-    if (iframeRef.current) {
-      try {
-        (iframeRef.current?.contentWindow as Window | null)?.print();
-      } catch (error) {
-        console.error('Error printing:', error);
-      }
+    if (isMobile) {
+      if (pdfUrl) window.open(pdfUrl, '_blank');
+      return;
+    }
+    if (!iframeRef.current) return;
+    try {
+      (iframeRef.current?.contentWindow as Window | null)?.print();
+    } catch (error) {
+      console.error('Error printing:', error);
     }
   };
 
@@ -87,7 +110,7 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
       style={{ top: 20 }}
       title={`Xem trước CV${data.personalInfo.fullName ? ` - ${data.personalInfo.fullName}` : ''}`}
       footer={
-        <Space>
+        <Space wrap>
           <span>Template: <strong>{customLayout ? customLayout.name : templateId.toUpperCase()}</strong></span>
           <Space size="small">
             <Button icon={<ZoomOut size={16} />} onClick={() => setZoom(Math.max(zoom - 0.1, 0.5))} />
@@ -100,9 +123,8 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
               tooltip={{ formatter: (v) => `${v}%` }}
             />
             <Button icon={<ZoomIn size={16} />} onClick={() => setZoom(Math.min(zoom + 0.1, 2))} />
-            <Button icon={<RotateCw size={16} />} onClick={() => setZoom(1)} />
           </Space>
-          <Button type="default" icon={<Printer size={16} />} onClick={handlePrint}>
+          <Button icon={<Printer size={16} />} onClick={handlePrint}>
             In
           </Button>
           <Button type="primary" icon={<Download size={16} />} onClick={() => { onClose(); onExportPDF(); }}>
@@ -112,34 +134,48 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
       }
       destroyOnClose
     >
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: 400,
-          overflow: 'auto',
-        }}
-      >
-        {loading || !pdfUrl ? (
+      <div style={{ position: 'relative' }}>
+        {loading && (
           <div style={{ textAlign: 'center', padding: 40 }}>
             <Spin size="large" />
             <p style={{ marginTop: 12 }}>Đang tạo bản xem trước...</p>
           </div>
-        ) : (
-          <iframe
-            ref={iframeRef}
-            src={pdfUrl}
-            title="CV Preview"
-            style={{
-              width: '100%',
-              height: '70vh',
-              border: '1px solid #d9d9d9',
-              borderRadius: 8,
-              transform: `scale(${zoom})`,
-              transformOrigin: 'top center',
-            }}
+        )}
+
+        {!loading && genError && (
+          <Alert
+            type="warning"
+            showIcon
+            message="Không tạo được preview"
+            description={genError}
+            action={<Button size="small" icon={<ExternalLink size={14} />} onClick={onExportPDF}>Xuất PDF</Button>}
           />
+        )}
+
+        {!loading && !genError && pdfUrl && (
+          isMobile ? (
+            // Mobile: canvas (không phụ thuộc viewer PDF mặc định — hoạt động ổn định).
+            <PDFCanvasViewer url={pdfUrl} zoom={zoom} />
+          ) : (
+            // Desktop: iframe — bộ đọc PDF nhúng của trình duyệt (mượt, chọn được chữ, in được).
+            <iframe
+              ref={iframeRef}
+              src={pdfUrl}
+              title="CV Preview"
+              style={{
+                width: '100%',
+                height: '70vh',
+                border: '1px solid #d9d9d9',
+                borderRadius: 8,
+                transform: `scale(${zoom})`,
+                transformOrigin: 'top center',
+              }}
+            />
+          )
+        )}
+
+        {!loading && !genError && !pdfUrl && (
+          <div style={{ textAlign: 'center', padding: 40, color: '#999' }}>Chưa có dữ liệu để xem trước.</div>
         )}
       </div>
       <div style={{ textAlign: 'center', marginTop: 8 }}>
@@ -148,3 +184,5 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
     </Modal>
   );
 };
+
+export default PreviewModal;

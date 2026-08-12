@@ -93,6 +93,8 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
     'orangeRight': '🟠 2 cột lệch phải',
     'classic': '📜 Editorial 2 cột',
     'emily': '💼 Navy & Gold 2 cột',
+    'navyColumn': '🌿 Navy Right Column 2 cột',
+    'pastelFrame': '🖼️ Pastel Frame 2 cột',
   };
 
   return (

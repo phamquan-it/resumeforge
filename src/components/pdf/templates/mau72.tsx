@@ -258,7 +258,7 @@ const getMau72Styles = (theme?: CVThemeColors | null) => {
 
 export const renderMau72Layout = (data: CVData, theme?: CVThemeColors | null) => {
   const s = getMau72Styles(theme);
-  const { personalInfo, summary, education, experience, skills, projects, certifications = [], languages = [] } = data;
+  const { personalInfo, summary, education, experience, skills, projects, certifications = [], awards = [], languages = [], hobbies = [] } = data;
 
   const toLines = (text: string): string[] =>
     text.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -356,6 +356,41 @@ export const renderMau72Layout = (data: CVData, theme?: CVThemeColors | null) =>
                         .map(safeText)
                         .join(' · ')}
                     </Text>
+                  </View>
+                ))}
+              </>
+            )}
+
+            {awards.length > 0 && (
+              <>
+                <View style={s.sideDivider} />
+                <Text style={s.sideSectionTitle}>AWARDS</Text>
+                {awards.map((award) => (
+                  <View key={award.id} style={s.sideEduBlock}>
+                    <Text style={s.sideEduDegree}>{safeText(award.name)}</Text>
+                    <Text style={s.sideEduSchool}>
+                      {[award.organizer, award.year]
+                        .filter(Boolean)
+                        .map(safeText)
+                        .join(' · ')}
+                    </Text>
+                  </View>
+                ))}
+              </>
+            )}
+
+            {hobbies.length > 0 && (
+              <>
+                <View style={s.sideDivider} />
+                <Text style={s.sideSectionTitle}>INTERESTS</Text>
+                {hobbies.map((hobby) => (
+                  <View key={hobby.id} style={s.sideEduBlock}>
+                    <Text style={s.sideEduDegree}>
+                      {hobby.icon ? `${safeText(hobby.icon)} ` : ''}{safeText(hobby.name)}
+                    </Text>
+                    {hobby.description && (
+                      <Text style={s.sideEduSchool}>{safeText(hobby.description)}</Text>
+                    )}
                   </View>
                 ))}
               </>

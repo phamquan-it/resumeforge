@@ -3,11 +3,13 @@ import { configureStore } from '@reduxjs/toolkit';
 import cvReducer from './slices/cvSlice';
 import uiReducer from './slices/uiSlice';
 import jobReducer from './slices/jobSlice';
+import rulesReducer from './slices/rulesSlice';
 export const store = configureStore({
   reducer: {
     cv: cvReducer,
     ui: uiReducer,
     jobs: jobReducer,
+    rules: rulesReducer,
   },
 //  devTools: process.env.NODE_ENV !== 'production',
 });

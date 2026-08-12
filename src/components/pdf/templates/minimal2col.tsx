@@ -199,7 +199,18 @@ const getMinimal2ColStyles = (theme?: CVThemeColors | null) => {
 
 export const renderMinimal2ColLayout = (data: CVData, theme?: CVThemeColors | null) => {
   const s = getMinimal2ColStyles(theme);
-  const { personalInfo, summary, education, experience, skills, certifications = [], languages = [] } = data;
+  const {
+    personalInfo,
+    summary,
+    education,
+    experience,
+    skills,
+    projects = [],
+    certifications = [],
+    awards = [],
+    languages = [],
+    hobbies = [],
+  } = data;
 
   const toLines = (text: string): string[] =>
     text
@@ -308,6 +319,33 @@ export const renderMinimal2ColLayout = (data: CVData, theme?: CVThemeColors | nu
                   ))}
                 </>
               )}
+
+              {awards.length > 0 && (
+                <>
+                  <Text style={s.miniSectionTitle}>AWARDS</Text>
+                  {awards.map((awd) => (
+                    <View key={awd.id} style={s.miniSkillRow}>
+                      <View style={s.miniBulletMark} />
+                      <Text style={s.miniBulletText}>
+                        {safeText(awd.name)}
+                        {awd.year ? ` (${safeText(awd.year)})` : ''}
+                      </Text>
+                    </View>
+                  ))}
+                </>
+              )}
+
+              {hobbies.length > 0 && (
+                <>
+                  <Text style={s.miniSectionTitle}>INTERESTS</Text>
+                  {hobbies.map((hb) => (
+                    <View key={hb.id} style={s.miniSkillRow}>
+                      <View style={s.miniBulletMark} />
+                      <Text style={s.miniBulletText}>{safeText(hb.name)}</Text>
+                    </View>
+                  ))}
+                </>
+              )}
             </View>
 
             {/* RIGHT — main content */}
@@ -356,6 +394,20 @@ export const renderMinimal2ColLayout = (data: CVData, theme?: CVThemeColors | nu
                         ) : (
                           <Text style={s.miniExpDesc}>{safeText(exp.description)}</Text>
                         ))}
+                    </View>
+                  ))}
+                </>
+              )}
+
+              {projects.length > 0 && (
+                <>
+                  <Text style={s.miniSectionTitle}>PROJECTS</Text>
+                  {projects.map((proj) => (
+                    <View key={proj.id} style={s.miniExpBlock}>
+                      <Text style={s.miniExpTitle}>{safeText(proj.name)}</Text>
+                      {proj.description && (
+                        <Text style={s.miniExpDesc}>{safeText(proj.description)}</Text>
+                      )}
                     </View>
                   ))}
                 </>

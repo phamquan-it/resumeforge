@@ -276,6 +276,8 @@ function levelToPercent(level?: number): number {
 export function renderEmilyLayout(data: CVData, theme?: CVThemeColors | null) {
   const s = getEmilyStyles(theme);
   const { personalInfo, summary, objective, education, experience, skills } = data;
+  const projects = data.projects || [];
+  const certifications = data.certifications || [];
   const languages = data.languages || [];
   const hobbies = data.hobbies || [];
   const awards = data.awards || [];
@@ -464,6 +466,44 @@ export function renderEmilyLayout(data: CVData, theme?: CVThemeColors | null) {
                           <Text style={s.bulletText}>{safeText(line)}</Text>
                         </View>
                       ))}
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* Projects */}
+            {projects.length > 0 && (
+              <View style={{ marginBottom: 20 }}>
+                <Text style={s.sectionHeader}>Projects</Text>
+                {projects.map((proj) => (
+                  <View key={proj.id} style={s.expItem}>
+                    <Text style={[s.expTitle, { marginTop: 8 }]}>{safeText(proj.name).toUpperCase()}</Text>
+                    {proj.description && (
+                      <Text style={s.paragraph}>{safeText(proj.description)}</Text>
+                    )}
+                    {proj.technologies && proj.technologies.length > 0 && (
+                      <Text style={{ fontSize: 8, color: '#777777', marginTop: 2, fontStyle: 'italic' }}>
+                        Tech: {proj.technologies.map((t) => safeText(t)).join(', ')}
+                      </Text>
+                    )}
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* Certifications */}
+            {certifications.length > 0 && (
+              <View style={{ marginBottom: 20 }}>
+                <Text style={s.sectionHeader}>Certifications</Text>
+                {certifications.map((cert) => (
+                  <View key={cert.id} style={{ marginTop: 8 }}>
+                    <View style={s.eduHeader}>
+                      <Text style={s.eduDegree}>{safeText(cert.name).toUpperCase()}</Text>
+                      {cert.date && <Text style={s.eduYear}>{cert.date.split('-')[0]}</Text>}
+                    </View>
+                    {cert.issuer && (
+                      <Text style={s.eduSchool}>{safeText(cert.issuer)}</Text>
+                    )}
                   </View>
                 ))}
               </View>

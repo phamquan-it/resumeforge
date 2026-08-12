@@ -305,7 +305,7 @@ export const renderGreenTimelineLayout = (data: CVData, theme?: CVThemeColors | 
   const s = getGreenTimelineStyles(theme);
   const {
     personalInfo, summary, objective, education, experience, skills,
-    projects, certifications = [], languages = [], hobbies = [],
+    projects, certifications = [], awards = [], languages = [], hobbies = [],
   } = data;
 
   const toLines = (text: string): string[] =>
@@ -444,6 +444,25 @@ export const renderGreenTimelineLayout = (data: CVData, theme?: CVThemeColors | 
                     <Text style={s.leftBulletText}>
                       {safeText(lang.name)}
                       {lang.level ? ` — ${safeText(lang.level)}` : ''}
+                    </Text>
+                  </View>
+                ))}
+              </>
+            )}
+
+            {/* Awards */}
+            {awards.length > 0 && (
+              <>
+                <View style={s.sideDivider} />
+                <Text style={s.leftSectionTitle}>Awards</Text>
+                {awards.map((award) => (
+                  <View key={award.id} style={s.leftItem}>
+                    <Text style={s.leftItemYear}>
+                      {safeText(award.year) || ''}
+                    </Text>
+                    <Text style={s.leftItemText}>
+                      {safeText(award.name)}
+                      {award.organizer ? ` — ${safeText(award.organizer)}` : ''}
                     </Text>
                   </View>
                 ))}

@@ -5,6 +5,7 @@ import type { CVData, Skill } from '../types';
 import type { SavedJob } from '../store/slices/jobSlice';
 import { buildSchemaDescription } from './aiSchema';
 import type { AIContext, AIResponse } from './aiTypes';
+import { formatAIRulesForPrompt } from '../store/slices/rulesSlice';
 
 const COHERE_ENDPOINT = 'https://api.cohere.com/v2/chat';
 const COHERE_MODEL = 'command-a-03-2025';
@@ -37,9 +38,12 @@ function buildSystemPrompt(job?: SavedJob | null): string {
   const jobInfo = job
     ? `\nJOB ĐANG ACTIVE:\nTitle: ${job.title}\nCompany: ${job.company}\nSkills yêu cầu: ${job.requiredSkills.join(', ')}\nKeywords: ${job.keywords.join(', ')}\nJD: ${job.description}`
     : '';
+  const rulesText = formatAIRulesForPrompt([]);
+  const rulesSection = rulesText ? `\n${rulesText}\n` : '';
   return `Bạn là trợ lý hoàn thiện CV chuyên nghiệp.
 ${buildSchemaDescription()}
 ${jobInfo}
+${rulesSection}
 Khi người dùng yêu cầu sửa/điền/sinh dữ liệu CV, trả về độc nhất một đoạn JSON hợp lệ khớp schema trên (chỉ những key bạn thay đổi, hoặc toàn bộ nếu cần). Không thêm văn bản ngoài JSON.
 Khi người dùng chỉ hỏi ý kiến/tư vấn, trả về văn bản thuần (không phải JSON).`;
 }
@@ -156,10 +160,14 @@ JD: ${job.description}`
     `Kinh nghiệm: ${currentCV.experience.map((e) => `${e.position} at ${e.company}: ${e.description}`).join('\n')}`,
   ].join('\n');
 
+  const rulesText = formatAIRulesForPrompt([]);
+  const rulesSection = rulesText ? `\n${rulesText}\n` : '';
+
   return `Bạn là chuyên gia tối ưu CV để vượt qua ATS.
 
 ${jobInfo}
 
+${rulesSection}
 KẾT QUẢ ATS HIỆN TẠI:
 - Điểm: ${ats.score}/100
 - Kỹ năng khớp: ${ats.matchedSkills.join(', ') || 'không có'}

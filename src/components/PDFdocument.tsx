@@ -22,6 +22,8 @@ import { renderCharcoalCreamLayout } from './pdf/templates/charcoalCream';
 import { renderOrangeRightLayout } from './pdf/templates/orangeRight';
 import { renderClassicLayout } from './pdf/templates/classic';
 import { renderEmilyLayout } from './pdf/templates/emily';
+import { renderNavyColumn } from './pdf/templates/navyColumn';
+import { renderPastelFrame } from './pdf/templates/pastelFrame';
 
 // ==================== PDF DOCUMENT ====================
 interface PDFDocumentProps {
@@ -98,6 +100,16 @@ export const PDFDocument: React.FC<PDFDocumentProps> = ({
   // ===== Emily (navy header + gold, serif, 2-column with progress bars) template =====
   if (templateId === 'emily') {
     return renderEmilyLayout(data, colors);
+  }
+
+  // ===== Navy Column (2-column: white left + navy right sidebar) template =====
+  if (templateId === 'navyColumn') {
+    return renderNavyColumn(data, colors);
+  }
+
+  // ===== Pastel Frame (2-column: narrow left + yellow/orange framed right) template =====
+  if (templateId === 'pastelFrame') {
+    return renderPastelFrame(data, colors);
   }
 
 

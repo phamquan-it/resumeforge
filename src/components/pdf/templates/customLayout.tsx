@@ -140,6 +140,7 @@ export function renderCustomLayout(
 
   const { personalInfo, summary, objective, education, experience, skills, projects } = data;
   const certifications = data.certifications || [];
+  const awards = data.awards || [];
   const languages = data.languages || [];
   const hobbies = data.hobbies || [];
 
@@ -207,6 +208,18 @@ export function renderCustomLayout(
           {certifications.map((cert) => (
             <Text key={cert.id} style={s.text}>
               {safeText(cert.name)}{cert.date ? ` · ${safeText(cert.date.split('-')[0])}` : ''}
+            </Text>
+          ))}
+        </View>
+      )}
+      {awards.length > 0 && (
+        <View style={{ marginTop: 12 }}>
+          <Text style={s.sectionTitle}>Awards</Text>
+          {awards.map((award) => (
+            <Text key={award.id} style={s.text}>
+              {safeText(award.name)}
+              {award.organizer ? ` — ${safeText(award.organizer)}` : ''}
+              {award.year ? ` · ${safeText(award.year)}` : ''}
             </Text>
           ))}
         </View>

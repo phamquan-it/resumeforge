@@ -308,6 +308,8 @@ export function renderClassicLayout(data: CVData, theme?: CVThemeColors | null) 
   const { personalInfo, summary, objective, education, experience, skills } = data;
   const certifications = data.certifications || [];
   const languages = data.languages || [];
+  const awards = data.awards || [];
+  const hobbies = data.hobbies || [];
 
   const toLines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean);
 
@@ -426,6 +428,41 @@ export function renderClassicLayout(data: CVData, theme?: CVThemeColors | null) 
                       )}
                     </View>
                   </View>
+                ))}
+              </View>
+            )}
+
+            {/* AWARDS */}
+            {awards.length > 0 && (
+              <View style={{ marginTop: 20 }}>
+                <View style={s.sectionHeaderWrap}>
+                  <Text style={s.sectionHeader}>Awards</Text>
+                  <View style={s.sectionHeaderLine} />
+                </View>
+                {awards.map((award) => (
+                  <View key={award.id} style={s.contactRow}>
+                    <View style={s.contactDot} />
+                    <Text style={s.contactText}>
+                      <Text style={{ fontWeight: 'bold', color: '#2b2b2b' }}>{safeText(award.name)}</Text>
+                      {award.organizer ? ` — ${safeText(award.organizer)}` : ''}
+                      {award.year ? ` · ${safeText(award.year)}` : ''}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* HOBBIES */}
+            {hobbies.length > 0 && (
+              <View style={{ marginTop: 20 }}>
+                <View style={s.sectionHeaderWrap}>
+                  <Text style={s.sectionHeader}>Hobbies</Text>
+                  <View style={s.sectionHeaderLine} />
+                </View>
+                {hobbies.map((hobby) => (
+                  <Text key={hobby.id} style={{ fontSize: 8, color: '#444', marginBottom: 3 }}>
+                    {hobby.icon ? `${safeText(hobby.icon)} ` : ''}{safeText(hobby.name)}
+                  </Text>
                 ))}
               </View>
             )}

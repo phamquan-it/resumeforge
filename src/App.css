@@ -413,18 +413,6 @@ body {
   box-shadow: var(--cp-shadow-sm);
 }
 
-@media (max-width: 900px) {
-  .dash-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .dash-sidebar {
-    position: static;
-    max-height: none;
-    overflow: visible;
-  }
-}
-
 /* Footer */
 .app-footer {
   background: #161b2b;
@@ -452,18 +440,117 @@ body {
   }
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .container {
-    padding: 0 1rem;
+/* ===== TABLET & MOBILE RESPONSIVE ADAPTATIONS ===== */
+@media (max-width: 900px) {
+  .dash-layout {
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
 
-  .cv-form {
-    padding: 1rem;
+  /* Chuyển sidebar thành thanh điều hướng cuộn ngang mượt mà cho Mobile/Tablet */
+  .dash-sidebar {
+    position: sticky;
+    top: 58px;
+    z-index: 80;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+    overflow-x: auto;
+    max-height: none;
+    padding: 0.5rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--cp-border);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    border-radius: 14px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .dash-sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dash-sidebar-title {
+    display: none;
+  }
+
+  .dash-nav-item {
+    width: auto;
+    white-space: nowrap;
+    padding: 0.45rem 0.85rem;
+    margin-bottom: 0;
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+  }
+
+  .dash-nav-item.active {
+    background: linear-gradient(135deg, var(--cp-primary), #6366f1);
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 0.75rem;
+  }
+
+  .app-main {
+    padding: 1rem 0 2rem;
+  }
+
+  .cv-form, .dash-content {
+    padding: 1.1rem 0.9rem;
     border-radius: 16px;
   }
 
   .form-grid {
     grid-template-columns: 1fr !important;
+    gap: 0.75rem;
+  }
+
+  .personal-info-header,
+  .experience-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .personal-info-header h2,
+  .experience-header h2 {
+    font-size: 1.1rem;
+  }
+
+  .job-selector,
+  .ai-panel {
+    padding: 1rem;
+    border-radius: 12px;
+  }
+
+  /* Ant Design Modal & Drawer Mobile Full-width Overrides */
+  .ant-modal {
+    max-width: 94vw !important;
+    margin: 10px auto !important;
+  }
+
+  .ant-drawer-content-wrapper {
+    max-width: 100vw !important;
+  }
+
+  /* Touch friendly input targets */
+  .ant-input,
+  .ant-select-selector,
+  .ant-picker {
+    min-height: 38px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cv-form, .dash-content {
+    padding: 0.85rem 0.65rem;
+  }
+
+  .section-item {
+    padding: 0.85rem 0.65rem;
   }
 }
